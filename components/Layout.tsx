@@ -35,7 +35,7 @@ const Layout: React.FC<LayoutProps> = ({
   return (
     <div className="flex h-screen bg-[#0a0c10] overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-64 glass border-r border-white/5 flex flex-col">
+      <aside className="w-64 glass border-r border-white/5 flex flex-col relative z-10">
         <div className="p-6">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-[#06D001] to-[#9BEC00] bg-clip-text text-transparent">
             Smart CRM Assistant
@@ -56,7 +56,9 @@ const Layout: React.FC<LayoutProps> = ({
                   : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
               }`}
             >
-              <div className={activeTab === item.id ? "text-[#06D001]" : ""}>{item.icon}</div>
+              <div className={activeTab === item.id ? "text-[#06D001]" : ""}>
+                {item.icon}
+              </div>
               <span className="font-medium">{item.label}</span>
             </button>
           ))}
@@ -74,8 +76,8 @@ const Layout: React.FC<LayoutProps> = ({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-[#0a0c10] via-[#0f1115] to-[#0a0c10]">
-        <div className="max-w-7xl mx-auto px-6 py-6 md:px-8 md:py-8">
+      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-[#0a0c10] via-[#0f1115] to-[#0a0c10] relative z-20">
+        <div className="max-w-7xl mx-auto px-6 py-6 md:px-8 md:py-8 relative z-20">
           {children}
         </div>
       </main>

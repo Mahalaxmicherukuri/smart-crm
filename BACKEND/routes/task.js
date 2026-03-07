@@ -1,21 +1,31 @@
 const express = require("express");
 const Task = require("../models/Task");
-const authMiddleware = require("../middleware/authMiddleware");
-const roleMiddleware = require("../middleware/roleMiddleware");
 
 const router = express.Router();
 
-
-// CREATE TASK (Admin Only)
-router.post("/create", authMiddleware, roleMiddleware(["admin"]), async (req, res) => {
+// CREATE TASK
+router.post("/create", async (req, res) => {
   try {
-    const { title, description, assignedTo, dueDate } = req.body;
+    const {
+      title,
+      description,
+      assignedTo,
+      dueDate,
+      leadId,
+      leadName, // ✅ added
+      priority,
+      status
+    } = req.body;
 
     const newTask = new Task({
       title,
       description,
       assignedTo,
-      dueDate
+      dueDate,
+      leadId: leadId || null,
+      leadName: leadName || "", // ✅ added
+      priority: (priority || "medium").toLowerCase(),
+      status: (status || "pending").toLowerCase()
     });
 
     await newTask.save();
@@ -24,58 +34,45 @@ router.post("/create", authMiddleware, roleMiddleware(["admin"]), async (req, re
       message: "Task created successfully",
       task: newTask
     });
-
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("CREATE TASK ERROR:", error);
+    res.status(500).json({ message: "Failed to create task" });
   }
 });
 
-
-// GET TASKS (Role Based)
-router.get("/", authMiddleware, async (req, res) => {
+// GET TASKS
+router.get("/", async (req, res) => {
   try {
-    let tasks;
-
-    if (req.user.role === "admin") {
-      tasks = await Task.find().populate("assignedTo", "name email");
-    } else {
-      tasks = await Task.find({ assignedTo: req.user.id })
-                        .populate("assignedTo", "name email");
-    }
-
-    res.json(tasks);
-
+    const tasks = await Task.find().sort({ createdAt: -1 });
+    res.status(200).json(tasks);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("GET TASKS ERROR:", error);
+    res.status(500).json({ message: "Failed to fetch tasks" });
   }
 });
 
-
-// MARK TASK COMPLETE
-router.put("/:id/complete", authMiddleware, async (req, res) => {
+// COMPLETE TASK
+router.put("/:id/complete", async (req, res) => {
   try {
-    const task = await Task.findById(req.params.id);
+    const updatedTask = await Task.findByIdAndUpdate(
+      req.params.id,
+      { status: "completed" },
+      { new: true }
+    );
 
-    if (!task) {
+    if (!updatedTask) {
       return res.status(404).json({ message: "Task not found" });
     }
 
-    if (
-      req.user.role !== "admin" &&
-      task.assignedTo.toString() !== req.user.id
-    ) {
-      return res.status(403).json({ message: "Access denied" });
-    }
-
-    task.status = "completed";
-    await task.save();
-
-    res.json({ message: "Task marked as completed", task });
-
+    res.status(200).json({
+      message: "Task completed successfully",
+      task: updatedTask
+    });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("COMPLETE TASK ERROR:", error);
+    res.status(500).json({ message: "Failed to complete task" });
   }
 });
 
-
 module.exports = router;
+

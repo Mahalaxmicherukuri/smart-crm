@@ -14,9 +14,7 @@ Admin → assign to anyone
 Executive → assigned to themselves
 */
 router.post("/create", authMiddleware, async (req, res) => {
-
   try {
-
     const {
       name,
       email,
@@ -31,7 +29,11 @@ router.post("/create", authMiddleware, async (req, res) => {
     let leadOwner;
 
     if (req.user.role === "admin") {
-      leadOwner = assignedTo;
+      if (assignedTo && mongoose.Types.ObjectId.isValid(assignedTo)) {
+        leadOwner = assignedTo;
+      } else {
+        leadOwner = req.user.id;
+      }
     } else {
       leadOwner = req.user.id;
     }
@@ -45,13 +47,13 @@ router.post("/create", authMiddleware, async (req, res) => {
       assignedTo: leadOwner,
       priority: priority || "medium",
       followUpDate: followUpDate || null,
-  activities: [
-{
-type: "system",
-content: "Lead created",
-user: req.user.name
-}
-]
+      activities: [
+        {
+          type: "system",
+          content: "Lead created",
+          user: req.user.name
+        }
+      ]
     });
 
     await newLead.save();
@@ -60,13 +62,11 @@ user: req.user.name
       message: "Lead created successfully",
       lead: newLead
     });
-
   } catch (error) {
+    console.error("CREATE LEAD ERROR:", error);
     res.status(500).json({ error: error.message });
   }
-
 });
-
 
 /*
 GET LEADS
@@ -74,32 +74,23 @@ Admin → all
 Executive → only theirs
 */
 router.get("/", authMiddleware, async (req, res) => {
-
   try {
-
     let leads;
 
     if (req.user.role === "admin") {
-
-      leads = await Lead.find()
-        .populate("assignedTo", "name email");
-
+      leads = await Lead.find().populate("assignedTo", "name email");
     } else {
-
       leads = await Lead.find({
         assignedTo: new mongoose.Types.ObjectId(req.user.id)
       }).populate("assignedTo", "name email");
-
     }
 
     res.json(leads);
-
   } catch (error) {
+    console.error("GET LEADS ERROR:", error);
     res.status(500).json({ error: error.message });
   }
-
 });
-
 
 /*
 DELETE LEAD
@@ -107,9 +98,7 @@ Admin → delete any
 Executive → delete only their own
 */
 router.delete("/:id", authMiddleware, async (req, res) => {
-
   try {
-
     const lead = await Lead.findById(req.params.id);
 
     if (!lead) {
@@ -128,12 +117,10 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     res.json({
       message: "Lead deleted successfully"
     });
-
   } catch (error) {
+    console.error("DELETE LEAD ERROR:", error);
     res.status(500).json({ error: error.message });
   }
-
 });
-
 
 module.exports = router;

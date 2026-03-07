@@ -1,104 +1,124 @@
 import React from "react";
-import { UserRole } from "../types";
+
+interface Lead {
+  _id?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  priority?: string;
+  status?: string;
+}
 
 interface Props {
-  leads:any[];
-  role:UserRole;
-  onDeleteLead:(id:string)=>void;
-  onSelectLead:(lead:any)=>void;
+  leads: Lead[];
+  role: string;
+  onDeleteLead: (id: string) => void;
+  onSelectLead: (lead: Lead) => void;
+  onOpenCreateLead: () => void;
 }
 
-const LeadsPage:React.FC<Props> = ({leads,role,onDeleteLead,onSelectLead}) => {
+const LeadsPage: React.FC<Props> = ({
+  leads,
+  role,
+  onDeleteLead,
+  onSelectLead,
+  onOpenCreateLead,
+}) => {
+  return (
+    <div className="relative z-20">
+      <div className="flex justify-between items-center mb-6 relative z-30">
+        <h2 className="text-2xl font-bold text-white">Leads</h2>
 
-const priorityColor=(p:string)=>{
-switch(p){
-case "urgent": return "text-red-400";
-case "high": return "text-orange-400";
-case "medium": return "text-yellow-400";
-default:return "text-slate-400";
-}
-}
+        {role === "admin" && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onOpenCreateLead();
+            }}
+            className="px-6 py-2 rounded-xl primary-gradient text-sm font-bold text-white cursor-pointer relative z-50 pointer-events-auto"
+            style={{ pointerEvents: "auto" }}
+          >
+            Create Lead
+          </button>
+        )}
+      </div>
 
-const statusColor=(s:string)=>{
-switch(s){
-case "new":return "text-blue-400";
-case "in_progress":return "text-yellow-400";
-case "closed":return "text-green-400";
-case "lost":return "text-red-400";
-default:return "text-slate-400";
-}
-}
+      <div className="glass rounded-2xl border border-white/5 overflow-hidden relative z-10">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-white/5">
+                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-300">
+                  Name
+                </th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-300">
+                  Email
+                </th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-300">
+                  Phone
+                </th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-300">
+                  Priority
+                </th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-300">
+                  Status
+                </th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-slate-300">
+                  Actions
+                </th>
+              </tr>
+            </thead>
 
-return(
+            <tbody>
+              {leads.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-6 text-slate-400">
+                    No leads available
+                  </td>
+                </tr>
+              ) : (
+                leads.map((lead, index) => (
+                  <tr
+                    key={lead._id || index}
+                    className="border-b border-white/5 hover:bg-white/5 transition"
+                  >
+                    <td className="px-6 py-4 text-white">{lead.name}</td>
+                    <td className="px-6 py-4 text-slate-300">{lead.email}</td>
+                    <td className="px-6 py-4 text-slate-300">{lead.phone}</td>
+                    <td className="px-6 py-4 text-slate-300">{lead.priority}</td>
+                    <td className="px-6 py-4 text-slate-300">{lead.status}</td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onSelectLead(lead)}
+                          className="px-3 py-1 rounded-lg bg-white/10 text-white hover:bg-white/20 transition"
+                        >
+                          View
+                        </button>
 
-<div className="overflow-x-auto">
-
-<table className="w-full text-sm text-left">
-
-<thead className="text-gray-400 border-b border-white/10">
-
-<tr>
-
-<th className="py-3">Name</th>
-<th>Email</th>
-<th>Phone</th>
-<th>Priority</th>
-<th>Status</th>
-<th>Actions</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-{leads.map((lead:any)=>(
-
-<tr
-key={lead._id}
-className="border-b border-white/5 hover:bg-white/5 cursor-pointer"
-onClick={()=>onSelectLead(lead)}
->
-
-<td className="py-3 text-white">{lead.name}</td>
-
-<td>{lead.email}</td>
-
-<td>{lead.phone}</td>
-
-<td className={priorityColor(lead.priority)}>
-{lead.priority}
-</td>
-
-<td className={statusColor(lead.status)}>
-{lead.status}
-</td>
-
-<td onClick={(e)=>e.stopPropagation()}>
-
-<button
-onClick={()=>onDeleteLead(lead._id)}
-className="text-red-400 text-xs hover:text-red-300"
->
-
-Delete
-
-</button>
-
-</td>
-
-</tr>
-
-))}
-
-</tbody>
-
-</table>
-
-</div>
-
-);
-
+                        {role === "admin" && lead._id && (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteLead(lead._id!)}
+                            className="px-3 py-1 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 transition"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default LeadsPage;

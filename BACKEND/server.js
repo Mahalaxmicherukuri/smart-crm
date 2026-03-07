@@ -1,14 +1,14 @@
+require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
-require("dotenv").config();
 
 const authRoutes = require("./routes/auth");
 const leadRoutes = require("./routes/lead");
+const taskRoutes = require("./routes/task");
 
 const app = express();
-
-/* MIDDLEWARE */
 
 app.use(cors());
 app.use(express.json());
@@ -18,26 +18,25 @@ app.use((req, res, next) => {
   next();
 });
 
-/* ROUTES */
-
 app.use("/api/auth", authRoutes);
 app.use("/api/leads", leadRoutes);
-
-/* TEST ROUTE */
+app.use("/api/tasks", taskRoutes);
 
 app.get("/", (req, res) => {
   res.send("Backend working");
 });
 
-/* DATABASE */
+const PORT = 5000;
 
 mongoose
   .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected"))
-  .catch(err => console.log(err));
+  .then(() => {
+    console.log("MongoDB Connected");
 
-/* SERVER */
-
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
-});
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("MongoDB connection error:", err.message);
+  });
