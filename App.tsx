@@ -13,8 +13,14 @@ import CreateLeadModal from "./components/CreateLeadModal";
 import { getLeads, getTasks, deleteLead, completeTask } from "./intelligenceService";
 
 const App: React.FC = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [role, setRole] = useState<UserRole | null>(null);
+  const [role, setRole] = useState<UserRole | null>(
+    () => (localStorage.getItem("role") as UserRole | null) || null
+  );
+
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => !!localStorage.getItem("token") && !!localStorage.getItem("role")
+  );
+
   const [activeTab, setActiveTab] = useState("dashboard");
   const [leads, setLeads] = useState<any[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -47,16 +53,11 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const savedRole = localStorage.getItem("role") as UserRole | null;
-
-    if (token && savedRole) {
-      setRole(savedRole);
-      setIsAuthenticated(true);
+    if (isAuthenticated) {
       loadLeads();
       loadTasks();
     }
-  }, []);
+  }, [isAuthenticated]);
 
   const handleLogin = (selectedRole: UserRole) => {
     localStorage.setItem("role", selectedRole);
@@ -78,10 +79,10 @@ const App: React.FC = () => {
   };
 
   const handleSaveLead = async (lead: any) => {
-  setLeads((prev) => [lead, ...prev]);
-  setIsCreateLeadModalOpen(false);
-  await loadLeads();
-};
+    setLeads((prev) => [lead, ...prev]);
+    setIsCreateLeadModalOpen(false);
+    await loadLeads();
+  };
 
   const handleDeleteLead = async (leadId: string) => {
     const token = localStorage.getItem("token");
@@ -97,17 +98,17 @@ const App: React.FC = () => {
   };
 
   const handleCompleteTask = async (id: string) => {
-  try {
-    const token = localStorage.getItem("token");
-    if (!token) return;
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
 
-    await completeTask(token, id);
-    await loadTasks();
-  } catch (error) {
-    console.error(error);
-    alert("Failed to complete task");
-  }
-};
+      await completeTask(token, id);
+      await loadTasks();
+    } catch (error) {
+      console.error(error);
+      alert("Failed to complete task");
+    }
+  };
 
   if (!isAuthenticated) return <AuthScreen onLogin={handleLogin} />;
 
@@ -184,12 +185,12 @@ const App: React.FC = () => {
         onCreateLead={handleSaveLead}
       />
 
-     {isCreateTaskModalOpen && (
-  <CreateTaskModal
-    onClose={() => setIsCreateTaskModalOpen(false)}
-    leads={leads}
-  />
-)}
+      {isCreateTaskModalOpen && (
+        <CreateTaskModal
+          onClose={() => setIsCreateTaskModalOpen(false)}
+          leads={leads}
+        />
+      )}
     </Layout>
   );
 };
